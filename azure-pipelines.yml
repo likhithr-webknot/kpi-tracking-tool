@@ -1,0 +1,30 @@
+
+# CI Pipeline - Java Spring Boot Application
+
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  # Step 1: Build and test the application
+  - task: Maven@3
+    displayName: 'Build and Test Application'
+    inputs:
+      mavenPomFile: 'pom.xml'
+      mavenOptions: '-Xmx3072m'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.17'
+      jdkArchitectureOption: 'x64'
+      publishJUnitResults: true
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      goals: 'clean package'
+
+  # Step 2: Publish build artifact
+  - task: PublishPipelineArtifact@1
+    displayName: 'Publish Build Artifact'
+    inputs:
+      targetPath: '$(System.DefaultWorkingDirectory)/target'
+      artifact: 'kpi-tracking-build'
+      publishLocation: 'pipeline'
